@@ -1,0 +1,46 @@
+.App {
+  min-height: 100vh;
+  position: relative;
+}
+
+.background-glow {
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.ambient-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 500px;
+  width: 500px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #0c8d32;
+  opacity: 0.2;
+  filter: blur(120px);
+}
+
+.accent-glow {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 300px;
+  width: 300px;
+  transform: translate(33%, 33%);
+  border-radius: 50%;
+  background: #ffc900;
+  opacity: 0.1;
+  filter: blur(100px);
+}
+
+.noise-texture {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.03;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="3.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+}
