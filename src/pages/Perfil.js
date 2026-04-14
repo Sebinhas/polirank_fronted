@@ -5,6 +5,7 @@ import GlassCard from '../components/GlassCard';
 import Footer from '../components/Footer';
 import { ArrowLeft, Camera, Save, User as UserIcon } from 'lucide-react';
 import { toast } from 'sonner';
+import Spinner from '../components/Spinner';
 
 const AVATARES_DISPONIBLES = [
   'https://ui-avatars.com/api/?name=Estudiante&size=200&background=0c8d32&color=fff&bold=true',
@@ -82,9 +83,10 @@ export const Perfil = () => {
 
   return (
     <div className="min-h-screen pb-24 relative">
-      <div className="background-glow">
+      <div className="background-glow animated-glow">
         <div className="ambient-glow" />
         <div className="accent-glow" />
+        <div className="flicker-orb flicker-orb-1" />
       </div>
       <div className="noise-texture" />
 
@@ -240,7 +242,7 @@ export const Perfil = () => {
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-poli-yellow px-8 py-3 text-base font-bold text-black transition-transform hover:scale-105 active:scale-95 disabled:opacity-50"
                     data-testid="save-btn"
                   >
-                    <Save size={20} />
+                    {cargando ? <Spinner size={20} /> : <Save size={20} />}
                     {cargando ? 'Guardando...' : 'Guardar'}
                   </button>
                 </>

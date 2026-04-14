@@ -6,6 +6,7 @@ import StarRating from '../components/StarRating';
 import Footer from '../components/Footer';
 import { ArrowLeft, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import Spinner from '../components/Spinner';
 
 const TAGS_DISPONIBLES = [
   { tag: 'Cuchilla', descripcion: 'Califica muy estricto y no perdona ni una décima.' },
@@ -90,9 +91,10 @@ export const CrearResena = () => {
 
   return (
     <div className="min-h-screen pb-24 relative">
-      <div className="background-glow">
+      <div className="background-glow animated-glow">
         <div className="ambient-glow" />
         <div className="accent-glow" />
+        <div className="flicker-orb flicker-orb-1" />
       </div>
       <div className="noise-texture" />
 
@@ -183,7 +185,7 @@ export const CrearResena = () => {
             data-testid="submit-btn"
           >
             {cargando ? (
-              'Publicando...'
+              <><Spinner size={20} /> Publicando...</>
             ) : (
               <>
                 <Send size={20} />

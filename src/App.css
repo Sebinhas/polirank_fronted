@@ -35,6 +35,70 @@
   filter: blur(100px);
 }
 
+/* Animated background glow — global */
+.animated-glow .ambient-glow {
+  animation: pulse-green 6s ease-in-out infinite;
+}
+
+.animated-glow .accent-glow {
+  animation: pulse-yellow 7s ease-in-out infinite 1.5s;
+}
+
+.animated-glow .flicker-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.animated-glow .flicker-orb-1 {
+  top: 30%;
+  right: 10%;
+  height: 200px;
+  width: 200px;
+  background: #0c8d32;
+  opacity: 0;
+  animation: flicker-soft 5s ease-in-out infinite 1s;
+}
+
+.animated-glow .flicker-orb-2 {
+  bottom: 20%;
+  left: 15%;
+  height: 250px;
+  width: 250px;
+  background: #ffc900;
+  opacity: 0;
+  animation: flicker-soft 6s ease-in-out infinite 3s;
+}
+
+.animated-glow .flicker-orb-3 {
+  top: 60%;
+  right: 30%;
+  height: 150px;
+  width: 150px;
+  background: #0c8d32;
+  opacity: 0;
+  animation: flicker-soft 5.5s ease-in-out infinite 4.5s;
+}
+
+@keyframes pulse-green {
+  0%, 100% { opacity: 0.2; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 0.3; transform: translate(-50%, -50%) scale(1.08); }
+}
+
+@keyframes pulse-yellow {
+  0%, 100% { opacity: 0.1; transform: translate(33%, 33%) scale(1); }
+  50% { opacity: 0.16; transform: translate(33%, 33%) scale(1.1); }
+}
+
+@keyframes flicker-soft {
+  0%, 100% { opacity: 0; transform: scale(0.9); }
+  20% { opacity: 0.1; transform: scale(1); }
+  40% { opacity: 0.04; transform: scale(0.95); }
+  60% { opacity: 0.12; transform: scale(1.05); }
+  80% { opacity: 0.06; transform: scale(0.98); }
+}
+
 .noise-texture {
   position: fixed;
   inset: 0;

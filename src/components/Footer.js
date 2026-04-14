@@ -8,7 +8,7 @@ export const Footer = () => {
         <span>Desarrollado por</span>
         <span className="inline-flex items-center gap-1 text-poli-yellow font-medium">
           <Code2 size={14} />
-          Sebinhas | JuansDevs
+          Sebinhas
         </span>
       </div>
     </footer>

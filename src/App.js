@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import '@/App.css';
 
+import ErrorBoundary from './components/ErrorBoundary';
 import Landing from './pages/Landing';
 import Home from './pages/Home';
 import ProfesorDetalle from './pages/ProfesorDetalle';
@@ -28,6 +29,7 @@ const AdminRoute = ({ children }) => {
 function App() {
   return (
     <div className="App">
+      <ErrorBoundary>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Landing />} />
@@ -73,6 +75,7 @@ function App() {
           />
         </Routes>
       </BrowserRouter>
+      </ErrorBoundary>
       <Toaster position="top-right" richColors />
     </div>
   );

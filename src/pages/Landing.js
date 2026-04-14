@@ -6,6 +6,7 @@ import { authAPI } from '../lib/api';
 import { generarAvatarConIniciales } from '../lib/utils';
 import { LogIn, UserPlus, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
+import Spinner from '../components/Spinner';
 
 export const Landing = () => {
   const [modo, setModo] = useState('login');
@@ -59,9 +60,12 @@ export const Landing = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="background-glow">
+      <div className="background-glow animated-glow">
         <div className="ambient-glow" />
         <div className="accent-glow" />
+        <div className="flicker-orb flicker-orb-1" />
+        <div className="flicker-orb flicker-orb-2" />
+        <div className="flicker-orb flicker-orb-3" />
       </div>
       <div className="noise-texture" />
 
@@ -158,7 +162,7 @@ export const Landing = () => {
               data-testid="submit-btn"
             >
               {cargando ? (
-                'Cargando...'
+                <><Spinner size={18} /> Cargando...</>
               ) : modo === 'login' ? (
                 <>
                   <LogIn size={18} />

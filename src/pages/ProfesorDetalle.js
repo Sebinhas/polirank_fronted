@@ -7,6 +7,7 @@ import ReviewCard from '../components/ReviewCard';
 import Footer from '../components/Footer';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { Skeleton } from '../components/ui/skeleton';
 
 export const ProfesorDetalle = () => {
   const { id } = useParams();
@@ -15,6 +16,7 @@ export const ProfesorDetalle = () => {
   const [resenas, setResenas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [tagStats, setTagStats] = useState({});
+  const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
 
   useEffect(() => {
     cargarDatos();
@@ -46,20 +48,88 @@ export const ProfesorDetalle = () => {
     }
   };
 
-  const handleReportar = async (resenaId) => {
+  const handleReportar = async (resenaId, motivo) => {
     try {
-      await resenasAPI.reportar(resenaId);
+      await resenasAPI.reportar(resenaId, motivo);
       toast.success('Reseña reportada');
       cargarDatos();
     } catch (error) {
-      toast.error('Error al reportar reseña');
+      const msg = error.response?.data?.detail || 'Error al reportar reseña';
+      toast.error(msg);
+    }
+  };
+
+  const handleEditar = async (resenaId, data) => {
+    try {
+      await resenasAPI.editar(resenaId, data);
+      toast.success('Reseña actualizada');
+      cargarDatos();
+    } catch (error) {
+      const msg = error.response?.data?.detail || 'Error al editar reseña';
+      toast.error(msg);
+    }
+  };
+
+  const handleEliminar = async (resenaId) => {
+    try {
+      await resenasAPI.eliminar(resenaId);
+      toast.success('Reseña eliminada');
+      cargarDatos();
+    } catch (error) {
+      const msg = error.response?.data?.detail || 'Error al eliminar reseña';
+      toast.error(msg);
     }
   };
 
   if (cargando) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-white/60">Cargando...</div>
+      <div className="min-h-screen pb-24 relative">
+        <div className="background-glow">
+          <div className="ambient-glow" />
+          <div className="accent-glow" />
+        </div>
+        <div className="noise-texture" />
+        <div className="max-w-4xl mx-auto px-4 py-8 relative z-10">
+          <Skeleton className="h-5 w-20 mb-6" />
+          <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 mb-8">
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-6 mb-6">
+              <Skeleton className="w-24 h-24 rounded-full" />
+              <div className="flex-1 space-y-3">
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+            </div>
+            <div className="flex items-center gap-4 mb-6">
+              <Skeleton className="h-12 w-16" />
+              <div className="space-y-2">
+                <Skeleton className="h-5 w-32" />
+                <Skeleton className="h-3 w-20" />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-8 w-24 rounded-full" />
+              ))}
+            </div>
+          </div>
+          <Skeleton className="h-6 w-32 mb-6" />
+          <div className="space-y-4">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-3 w-24" />
+                  </div>
+                  <Skeleton className="h-4 w-20" />
+                </div>
+                <Skeleton className="h-3 w-full mb-2" />
+                <Skeleton className="h-3 w-3/4" />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -78,9 +148,10 @@ export const ProfesorDetalle = () => {
 
   return (
     <div className="min-h-screen pb-24 relative">
-      <div className="background-glow">
+      <div className="background-glow animated-glow">
         <div className="ambient-glow" />
         <div className="accent-glow" />
+        <div className="flicker-orb flicker-orb-1" />
       </div>
       <div className="noise-texture" />
 
@@ -163,7 +234,13 @@ export const ProfesorDetalle = () => {
           <div className="space-y-4">
             {resenas.map((resena) => (
               <div key={resena.id} className="py-2">
-                <ReviewCard resena={resena} onReportar={handleReportar} />
+                <ReviewCard
+                  resena={resena}
+                  onReportar={handleReportar}
+                  onEditar={handleEditar}
+                  onEliminar={handleEliminar}
+                  usuarioActualId={usuario.id}
+                />
               </div>
             ))}
           </div>

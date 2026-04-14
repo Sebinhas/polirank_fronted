@@ -5,8 +5,9 @@ import GlassCard from '../components/GlassCard';
 import ReviewCard from '../components/ReviewCard';
 import Footer from '../components/Footer';
 import { generarAvatarConIniciales } from '../lib/utils';
-import { ArrowLeft, UserPlus, Trash2, Shield, ShieldOff, Search, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, UserPlus, Shield, ShieldOff, Search, AlertTriangle, CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import { toast } from 'sonner';
+import Spinner from '../components/Spinner';
 
 export const Admin = () => {
   const navigate = useNavigate();
@@ -58,15 +59,32 @@ export const Admin = () => {
     }
   };
 
-  const handleEliminarResena = async (resenaId) => {
-    if (!window.confirm('¿Estás seguro de eliminar esta reseña?')) return;
+  const [expandedReportes, setExpandedReportes] = useState({});
+  const [confirmAction, setConfirmAction] = useState(null);
 
+  const toggleExpandReportes = (resenaId) => {
+    setExpandedReportes((prev) => ({ ...prev, [resenaId]: !prev[resenaId] }));
+  };
+
+  const handleAprobarReporte = async (resenaId) => {
     try {
-      await adminAPI.eliminarResena(resenaId);
-      toast.success('Reseña eliminada');
+      await adminAPI.aprobarReporte(resenaId);
+      toast.success('Reporte aprobado: reseña eliminada y strike aplicado');
+      setConfirmAction(null);
       cargarDatos();
     } catch (error) {
-      toast.error('Error al eliminar reseña');
+      toast.error('Error al aprobar reporte');
+    }
+  };
+
+  const handleDescartarReporte = async (resenaId) => {
+    try {
+      await adminAPI.descartarReporte(resenaId);
+      toast.success('Reportes descartados: la reseña permanece publicada');
+      setConfirmAction(null);
+      cargarDatos();
+    } catch (error) {
+      toast.error('Error al descartar reporte');
     }
   };
 
@@ -82,9 +100,10 @@ export const Admin = () => {
 
   return (
     <div className="min-h-screen pb-24 relative">
-      <div className="background-glow">
+      <div className="background-glow animated-glow">
         <div className="ambient-glow" />
         <div className="accent-glow" />
+        <div className="flicker-orb flicker-orb-1" />
       </div>
       <div className="noise-texture" />
 
@@ -239,8 +258,8 @@ export const Admin = () => {
         )}
 
         {tab === 'reportes' && (
-          <div className="space-y-6">
-            <h2 className="text-2xl font-bold text-white mb-4">
+          <div>
+            <h2 className="text-2xl font-bold text-white mb-6">
               Reseñas Reportadas <span className="text-white/60 font-normal text-lg">({resenasReportadas.length})</span>
             </h2>
             {resenasReportadas.length === 0 ? (
@@ -248,19 +267,112 @@ export const Admin = () => {
                 <p className="text-white/60">No hay reseñas reportadas</p>
               </GlassCard>
             ) : (
-              resenasReportadas.map((resena) => (
-                <div key={resena.id} className="py-2">
-                  <ReviewCard resena={resena} />
-                  <button
-                    onClick={() => handleEliminarResena(resena.id)}
-                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/20 text-red-400 text-sm font-medium hover:bg-red-500/30 transition-colors"
-                    data-testid={`eliminar-resena-${resena.id}`}
-                  >
-                    <Trash2 size={16} />
-                    Eliminar Reseña
-                  </button>
-                </div>
-              ))
+              <div className="flex flex-col gap-6">
+                {[...resenasReportadas]
+                  .sort((a, b) => (b.total_reportes || 0) - (a.total_reportes || 0))
+                  .map((resena) => (
+                    <div key={resena.id} className="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-sm p-4 sm:p-6">
+                      {/* Resena */}
+                      <ReviewCard resena={resena} />
+
+                      {/* Info de reportes */}
+                      <div className="mt-5 pt-5 border-t border-white/10 flex flex-col gap-4">
+                        {/* Badge + expandir */}
+                        <div className="flex items-center gap-3 flex-wrap">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-500/20 text-red-400 text-xs sm:text-sm font-medium">
+                            <AlertTriangle size={14} />
+                            {resena.total_reportes || 1} reporte{(resena.total_reportes || 1) !== 1 ? 's' : ''}
+                          </span>
+
+                          {resena.reportes && resena.reportes.length > 0 && (
+                            <button
+                              onClick={() => toggleExpandReportes(resena.id)}
+                              className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-white/50 hover:text-white transition-colors"
+                            >
+                              {expandedReportes[resena.id] ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                              {expandedReportes[resena.id] ? 'Ocultar motivos' : 'Ver motivos'}
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Lista expandible de motivos */}
+                        {expandedReportes[resena.id] && resena.reportes && (
+                          <div className="flex flex-col gap-2 pl-3 sm:pl-4 border-l-2 border-red-500/30">
+                            {resena.reportes.map((reporte) => (
+                              <div key={reporte.id} className="p-3 sm:p-4 rounded-xl bg-white/5 border border-white/10">
+                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
+                                  <p className="text-xs sm:text-sm font-medium text-white/80">{reporte.usuario_nombre}</p>
+                                  <p className="text-xs text-white/40">
+                                    {new Date(reporte.created_at).toLocaleDateString('es-CO')}
+                                  </p>
+                                </div>
+                                <p className="text-xs sm:text-sm text-white/60 leading-relaxed">{reporte.motivo}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Botones de accion */}
+                        {confirmAction === `approve-${resena.id}` ? (
+                          <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30">
+                            <p className="text-xs sm:text-sm text-red-400 mb-3">Esto eliminará la reseña y dará un strike al autor. Continuar?</p>
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <button
+                                onClick={() => handleAprobarReporte(resena.id)}
+                                className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-red-500/20 text-red-400 text-xs sm:text-sm font-bold hover:bg-red-500/30 transition-colors"
+                              >
+                                Si, aprobar
+                              </button>
+                              <button
+                                onClick={() => setConfirmAction(null)}
+                                className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-white/5 text-white/60 text-xs sm:text-sm font-medium hover:bg-white/10 transition-colors"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        ) : confirmAction === `dismiss-${resena.id}` ? (
+                          <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                            <p className="text-xs sm:text-sm text-white/60 mb-3">La reseña permanecerá publicada y se descartarán los reportes. Continuar?</p>
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <button
+                                onClick={() => handleDescartarReporte(resena.id)}
+                                className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-white/10 text-white text-xs sm:text-sm font-bold hover:bg-white/20 transition-colors"
+                              >
+                                Si, descartar
+                              </button>
+                              <button
+                                onClick={() => setConfirmAction(null)}
+                                className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-white/5 text-white/60 text-xs sm:text-sm font-medium hover:bg-white/10 transition-colors"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+                            <button
+                              onClick={() => setConfirmAction(`approve-${resena.id}`)}
+                              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-red-500/20 border border-red-500/30 text-red-400 text-xs sm:text-sm font-medium hover:bg-red-500/30 transition-colors"
+                              data-testid={`aprobar-reporte-${resena.id}`}
+                            >
+                              <CheckCircle size={16} />
+                              Aprobar reporte
+                            </button>
+                            <button
+                              onClick={() => setConfirmAction(`dismiss-${resena.id}`)}
+                              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white/10 border border-white/10 text-white/70 text-xs sm:text-sm font-medium hover:bg-white/20 transition-colors"
+                              data-testid={`descartar-reporte-${resena.id}`}
+                            >
+                              <XCircle size={16} />
+                              Descartar
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+              </div>
             )}
           </div>
         )}
@@ -317,7 +429,7 @@ export const Admin = () => {
                   data-testid="submit-btn"
                 >
                   {cargando ? (
-                    'Creando...'
+                    <><Spinner size={20} /> Creando...</>
                   ) : (
                     <>
                       <UserPlus size={20} />

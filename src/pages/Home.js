@@ -7,6 +7,7 @@ import Top3Podium from '../components/Top3Podium';
 import Footer from '../components/Footer';
 import { Home as HomeIcon, User, Shield, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
+import { Skeleton } from '../components/ui/skeleton';
 
 export const Home = () => {
   const [profesores, setProfesores] = useState([]);
@@ -53,9 +54,10 @@ export const Home = () => {
 
   return (
     <div className="min-h-screen pb-24 relative">
-      <div className="background-glow">
+      <div className="background-glow animated-glow">
         <div className="ambient-glow" />
         <div className="accent-glow" />
+        <div className="flicker-orb flicker-orb-1" />
       </div>
       <div className="noise-texture" />
 
@@ -92,7 +94,23 @@ export const Home = () => {
         </h2>
 
         {cargando ? (
-          <div className="text-center text-white/60 py-12">Cargando...</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-6">
+                <div className="flex items-center gap-4 mb-4">
+                  <Skeleton className="w-14 h-14 rounded-full" />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-5 w-16" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+              </div>
+            ))}
+          </div>
         ) : profesores.length === 0 ? (
           <div className="text-center text-white/60 py-12" data-testid="no-results">
             No se encontraron profesores
